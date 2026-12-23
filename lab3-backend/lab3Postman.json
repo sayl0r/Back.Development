@@ -1,0 +1,266 @@
+{
+  "info": {
+    "_postman_id": "e3b7a4f1-2c5d-4b8e-9f7a-1d2c3b4a5e6f",
+    "name": "Lab3 Games API (Variant 12)",
+    "description": "Коллекция запросов для лабораторной работы №3: маршрутизация, параметры пути и query-параметры. Вариант 12 — Игры.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET /games",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has games array', () => pm.expect(pm.response.json()).to.have.property('games'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. GET /games/1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Title is The Witcher 3', () => pm.expect(pm.response.json().title).to.eql('The Witcher 3'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. GET /games/999 (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Has error field', () => pm.expect(pm.response.json()).to.have.property('error'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. GET /games/abc (404/400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 or 400', () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. GET /games/1/reviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/1/reviews"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has reviews array', () => pm.expect(pm.response.json()).to.have.property('reviews'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. GET /platforms/PC/games",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/platforms/PC/games"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('All games on PC', () => {",
+              "  const games = pm.response.json().games;",
+              "  pm.expect(games.every(g => g.platform === 'PC')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. GET /games/search?search=Elden",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/search?search=Elden"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Found Elden Ring', () => {",
+              "  const games = pm.response.json().games;",
+              "  pm.expect(games.length).to.be.above(0);",
+              "  pm.expect(games[0].title.toLowerCase()).to.include('elden');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. GET /games/search?sort=rating&order=desc",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/search?sort=rating&order=desc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Sorted by rating desc', () => {",
+              "  const games = pm.response.json().games;",
+              "  for (let i = 1; i < games.length; i++) {",
+              "    pm.expect(games[i-1].rating).to.be.at.least(games[i].rating);",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. GET /games/search?page=1&limit=2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/search?page=1&limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has totalPages', () => pm.expect(pm.response.json()).to.have.property('totalPages'));",
+              "pm.test('Limit 2', () => pm.expect(pm.response.json().games.length).to.be.at.most(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. GET /games/1/details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/games/1/details"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has reviews and tags', () => {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.have.property('reviews');",
+              "  pm.expect(json).to.have.property('tags');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. GET /platforms/PC/games/1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/platforms/PC/games/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Game id is 1', () => pm.expect(pm.response.json().game.id).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. GET /anything-else (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/anything-else"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Has error field', () => pm.expect(pm.response.json()).to.have.property('error'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
